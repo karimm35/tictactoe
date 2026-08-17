@@ -1,2 +1,124 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+
+import javax.swing.*;
+import java.awt.*;
+
+public class Main {
+
+    static String currentPlayer = "X";  
+    static boolean gameOver = false;      
+    static JButton[] cells = new JButton[9];  
+    static JFrame window;                
+
+    static int[][] WIN_LINES = {
+            {0, 1, 2}, {3, 4, 5}, {6, 7, 8},  
+            {0, 3, 6}, {1, 4, 7}, {2, 5, 8},   
+            {0, 4, 8}, {2, 4, 6}               
+    };
+
+    public static void main(String[] args) {
+        window = new JFrame("X's turn");
+        window.setSize(320, 360);
+        window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        window.setLayout(new BorderLayout());
+
+
+        JPanel board = new JPanel(new GridLayout(3, 3));
+        for (int i = 0; i < 9; i++) {
+            JButton cell = new JButton("");
+            cell.setFont(new Font("Arial", Font.BOLD, 60));
+            cell.setFocusable(false);
+
+            cell.addActionListener(e -> handleClick(cell));
+
+            cells[i] = cell;
+            board.add(cell);
+        }
+        window.add(board, BorderLayout.CENTER);
+        
+        JButton reset = new JButton("Reset");
+        reset.setFocusable(false);
+        reset.addActionListener(e -> resetGame());
+        window.add(reset, BorderLayout.SOUTH);
+
+        window.setVisible(true);
+    }
+
+    
+    static void handleClick(JButton cell) {
+       
+        if (gameOver || !cell.getText().equals("")) {
+            return;
+        }
+
+        cell.setText(currentPlayer);         
+
+        String winner = checkWinner();
+        if (winner != null) {
+            gameOver = true;
+            highlightWin(winner);
+            window.setTitle(winner + " wins!");
+            JOptionPane.showMessageDialog(window, winner + " wins!");
+            return;
+        }
+
+        if (boardIsFull()) {                 
+            gameOver = true;
+            window.setTitle("It's a tie!");
+            JOptionPane.showMessageDialog(window, "It's a tie!");
+            return;
+        }
+
+      
+        currentPlayer = currentPlayer.equals("X") ? "O" : "X";
+        window.setTitle(currentPlayer + "'s turn");
+    }
+
+   
+    static String checkWinner() {
+        for (int[] line : WIN_LINES) {
+            String a = cells[line[0]].getText();
+            String b = cells[line[1]].getText();
+            String c = cells[line[2]].getText();
+            if (!a.equals("") && a.equals(b) && b.equals(c)) {
+                return a;
+            }
+        }
+        return null;
+    }
+
+   
+    static boolean boardIsFull() {
+        for (JButton cell : cells) {
+            if (cell.getText().equals("")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+   
+    static void highlightWin(String winner) {
+        for (int[] line : WIN_LINES) {
+            String a = cells[line[0]].getText();
+            String b = cells[line[1]].getText();
+            String c = cells[line[2]].getText();
+            if (a.equals(winner) && b.equals(winner) && c.equals(winner)) {
+                for (int index : line) {
+                    cells[index].setBackground(Color.GREEN);
+                    cells[index].setOpaque(true);
+                }
+            }
+        }
+    }
+
+    
+    static void resetGame() {
+        for (JButton cell : cells) {
+            cell.setText("");
+            cell.setBackground(null); 
+        }
+        currentPlayer = "X";
+        gameOver = false;
+        window.setTitle("X's turn");
+    }
+}
